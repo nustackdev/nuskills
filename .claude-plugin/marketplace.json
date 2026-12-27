@@ -9,7 +9,7 @@
     {
       "name": "nuskills",
       "source": "./",
-      "description": "Write Nu apps and program a running nuspace."
+      "description": "Skills for nu, a Python programming model, and nuspace, your space for knowledge work."
     }
   ]
 }

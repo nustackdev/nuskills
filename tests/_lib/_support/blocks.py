@@ -1,101 +1,76 @@
-"""Every fenced block in the corpus, with where it sits and what kind it is.
-
-The info string after the opening fence says what the harness does with a
-block::
-
-    ```python            a whole program: built and validated
-    ```python run        a whole program: built, validated, and run
-    ```python fragment   a piece of one: only parsed by python
-    ```text  (any other) not checked
-
-A marker the harness does not know is a failure, not a skip, so a typo
-cannot quietly turn a program into prose.
-"""
+"""The markdown files of the skills, and every fenced python block in them."""
 
 from __future__ import annotations
 
 import re
 import textwrap
 from dataclasses import dataclass
-from importlib import resources
+from pathlib import Path
 
 
-__all__ = ["MARKERS", "Block", "blocks", "corpus_files"]
+__all__ = ["PAGES", "SKILLS", "Block", "blocks", "fenced", "prose"]
 
 
-#: The markers a ``python`` fence may carry.
-MARKERS = frozenset({"run", "fragment"})
+SKILLS = Path(__file__).resolve().parents[3] / "skills"
+
+#: Every markdown file, by its path below ``skills/``.
+PAGES = {p.relative_to(SKILLS).as_posix(): p for p in sorted(SKILLS.rglob("*.md"))}
 
 _OPEN = re.compile(r"^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})(?P<info>.*)$")
 
 
 @dataclass(frozen=True)
 class Block:
-    """One fenced python block: its piece, its line, its markers, its source."""
+    """One fenced python block: its file, the line of its opening fence, its words, its source."""
 
-    piece: str
+    file: str
     line: int
-    markers: frozenset[str]
+    words: tuple[str, ...]
     source: str
 
     @property
     def id(self) -> str:
-        """``<piece>:<line>``, the line of the opening fence, 1 based."""
-        return f"{self.piece}:{self.line}"
-
-    @property
-    def group(self) -> str:
-        """The piece's corpus group: ``nu``, ``nustd``, ``nuspace``."""
-        return self.piece.partition("/")[0]
+        """``<file>:<line>``, 1 based."""
+        return f"{self.file}:{self.line}"
 
 
-def corpus_files() -> dict[str, str]:
-    """``{piece id: raw text}`` for every ``.md`` anywhere under the corpus."""
-    root = resources.files("nuskills").joinpath("corpus")
-    found: dict[str, str] = {}
-
-    def walk(folder: object, prefix: str) -> None:
-        for entry in folder.iterdir():
-            if entry.is_dir():
-                walk(entry, f"{prefix}{entry.name}/")
-            elif entry.name.endswith(".md"):
-                found[prefix + entry.name[:-3]] = entry.read_text("utf-8")
-
-    walk(root, "")
-    return dict(sorted(found.items()))
-
-
-def _fenced(text: str) -> list[tuple[int, str, str]]:
-    """``(line, info, source)`` for every fenced block in ``text``, CommonMark style."""
+def fenced(text: str) -> list[tuple[int, int, str, str]]:
+    """``(first line, last line, info, source)`` of every fenced block, CommonMark style."""
     lines = text.splitlines()
-    out = []
+    found = []
     i = 0
     while i < len(lines):
         opened = _OPEN.match(lines[i])
         if not opened or (opened["fence"][0] == "`" and "`" in opened["info"]):
             i += 1
             continue
-        fence, indent = opened["fence"], opened["indent"]
+        fence = opened["fence"]
         closing = re.compile(rf"^[ \t]*{re.escape(fence[0])}{{{len(fence)},}}[ \t]*$")
         start = i
         i += 1
-        body = []
         while i < len(lines) and not closing.match(lines[i]):
-            body.append(lines[i])
             i += 1
+        source = "\n".join(lines[start + 1 : i])
+        if opened["indent"]:
+            source = textwrap.dedent(source)
+        found.append((start + 1, i + 1, opened["info"].strip(), source + "\n"))
         i += 1
-        source = textwrap.dedent("\n".join(body)) if indent else "\n".join(body)
-        out.append((start + 1, opened["info"].strip(), source + "\n"))
-    return out
+    return found
+
+
+def prose(text: str) -> str:
+    """``text`` without its fenced blocks, where ``#`` is a comment and ``](`` is code."""
+    lines = text.splitlines()
+    for first, last, _, _ in reversed(fenced(text)):
+        del lines[first - 1 : last]
+    return "\n".join(lines)
 
 
 def blocks() -> list[Block]:
-    """Every ``python`` block in the corpus, in piece then line order."""
-    found = []
-    for piece, text in corpus_files().items():
-        for line, info, source in _fenced(text):
-            words = info.split()
-            if not words or words[0] != "python":
-                continue
-            found.append(Block(piece, line, frozenset(words[1:]), source))
-    return found
+    """Every block whose info string starts with ``py``, so ``py`` and ``python3`` are seen too."""
+    return [
+        Block(name, first, tuple(info.split()), source)
+        for name, page in PAGES.items()
+        for first, _, info, source in fenced(page.read_text("utf-8"))
+        if info.lower().startswith("py")
+    ]

@@ -1,13 +1,6 @@
-"""Shared fixtures: an in-memory space for nuspace blocks to be stored and run in."""
+"""Set before anything imports nuspace: a test run is not usage."""
 
-from __future__ import annotations
-
-import pytest_asyncio
-from _support.space import open_space
+import os
 
 
-@pytest_asyncio.fixture
-async def space():
-    """A ctx with an empty in-memory Space and States store and one plane, ``PLANE``."""
-    async for ctx in open_space():
-        yield ctx
+os.environ["NUSPACE_TELEMETRY"] = "0"

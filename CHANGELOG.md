@@ -1,6 +1,13 @@
 # Changelog
 
-`nuskills`: tested prompt pieces about Nu and nuspace, plus the agent skills built from them. Newest first.
+`nuskills`: tested agent skills for nu and nuspace. Newest first.
+
+## 0.3.0 (unreleased)
+
+- Rewrite both skills, shorter and simpler, for the latest nu and nuspace releases
+- Add scripts to change a space and see its pages from a terminal
+- Teach nuspace as your space for knowledge work, with examples to copy
+- Ship whole skills in the Python package, in place of prompt pieces
 
 ## 0.2.2 (2026-10-22)
 

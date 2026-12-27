@@ -1,101 +1,95 @@
-"""The built skills under ``skills/`` match the corpus, and the plugin around them is well formed."""
+"""The skills as files: frontmatter, links, scripts, and the plugins and package that ship them."""
 
 from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
+import subprocess
+import sys
 
 import pytest
+import yaml
+from _support.blocks import PAGES, SKILLS, prose
 
 import nuskills
-from nuskills import build
-from nuskills.skills import SKILLS
 
 
-ROOT = Path(__file__).resolve().parents[1]
-SKILLS_DIR = ROOT / "skills"
-PLUGIN = ROOT / ".claude-plugin"
-CODEX = ROOT / ".codex-plugin"
-CODEX_MARKET = ROOT / ".agents" / "plugins" / "marketplace.json"
+ROOT = SKILLS.parent
+NAMES = ["nu", "nuspace"]
+SCRIPTS = sorted(SKILLS.glob("*/scripts/*.py"))
+LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
-def test_skills_are_up_to_date():
-    """``skills/`` is committed output: a corpus or header edit needs a rebuild."""
-    diff = build.stale(SKILLS_DIR)
-    assert not diff, f"skills/ is out of date, run `uv run python -m nuskills.build`: {diff}"
+def _json(name):
+    return json.loads((ROOT / name).read_text("utf-8"))
 
 
-def test_every_piece_is_in_a_skill():
-    """A new piece no skill lists would be tested and shipped to nobody outside nuagent."""
-    used = {pid for skill in SKILLS for pid in skill.inline + skill.reference}
-    assert set(nuskills.pieces()) <= used, sorted(set(nuskills.pieces()) - used)
+def _anchors(text):
+    """The anchors GitHub gives the headings of a markdown file."""
+    found = []
+    for heading in re.findall(r"^#{1,6} +(.+?) *#*$", prose(text), re.M):
+        slug = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+        again = sum(1 for a in found if re.fullmatch(rf"{re.escape(slug)}(-\d+)?", a))
+        found.append(f"{slug}-{again}" if again else slug)
+    return found
 
 
-@pytest.mark.parametrize("skill", SKILLS, ids=lambda s: s.name)
-def test_skill_md(skill):
-    text = build.render(skill)["SKILL.md"]
-    # Claude Code's guideline: SKILL.md stays in context once loaded, keep it under 500 lines.
+def test_package():
+    assert nuskills.skills() == NAMES
+    for name in NAMES:
+        assert nuskills.path(name) == SKILLS / name
+        assert nuskills.read(name) == (SKILLS / name / "SKILL.md").read_text("utf-8")
+    assert nuskills.read("nu", "reference/flows.md").startswith("# ")
+    with pytest.raises(KeyError):
+        nuskills.path("nope")
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_skill_md(name):
+    text = (SKILLS / name / "SKILL.md").read_text("utf-8")
     assert len(text.splitlines()) < 500
-    head = text.split("---", 2)[1]
-    meta = dict(line.split(": ", 1) for line in head.strip().splitlines())
-    assert meta["name"] == skill.name
+    _, head, _ = re.split(r"^---$", text, maxsplit=2, flags=re.M)
+    meta = yaml.safe_load(head)
+    assert meta["name"] == name
     assert 0 < len(meta["description"]) <= 1024
-    assert "<" not in meta["description"] and ">" not in meta["description"]
+    assert not set("<>") & set(meta["description"])
 
 
-@pytest.mark.parametrize("skill", SKILLS, ids=lambda s: s.name)
-def test_header_holds_no_program(skill):
-    """Headers are not run through the block harness, so they carry no python blocks."""
-    text = (ROOT / "src/nuskills/headers" / f"{skill.name}.md").read_text("utf-8")
-    assert "```python" not in text
+@pytest.mark.parametrize("page", PAGES)
+def test_links(page):
+    text = PAGES[page].read_text("utf-8")
+    for link in LINK.findall(prose(text)):
+        if re.match(r"[a-z]+:", link):
+            continue
+        file, _, anchor = link.partition("#")
+        target = (PAGES[page].parent / file).resolve() if file else PAGES[page]
+        assert target.exists(), f"{link}: no such file"
+        assert target.is_relative_to(SKILLS / page.partition("/")[0]), f"{link}: leaves the skill"
+        if anchor:
+            assert anchor in _anchors(target.read_text("utf-8")), f"{link}: no such heading"
 
 
-# The links the build writes: to a reference file, to SKILL.md, or to an anchor in it.
-LINK = re.compile(r"\]\(((?:\.\./)*(?:reference/[\w/-]+\.md|SKILL\.md)|)(?:#([\w-]+))?\)")
+@pytest.mark.parametrize("script", SCRIPTS, ids=lambda s: s.relative_to(SKILLS).as_posix())
+def test_script_help(script):
+    source = script.read_text("utf-8")
+    compile(source, script.name, "exec")
+    ran = subprocess.run(  # noqa: S603
+        [sys.executable, script, "--help"], capture_output=True, text=True, timeout=50
+    )
+    assert f"  {script.name} " in ran.stdout + ran.stderr, ran.stderr
+    assert "Traceback" not in ran.stderr
 
 
-@pytest.mark.parametrize("skill", SKILLS, ids=lambda s: s.name)
-def test_links_resolve(skill):
-    """Every link the build wrote points at a file the skill ships, and an anchor in SKILL.md."""
-    files = build.render(skill)
-    anchors = {
-        re.sub(r"[^\w\- ]", "", line.lstrip("#").strip().lower()).replace(" ", "-")
-        for line in files["SKILL.md"].splitlines()
-        if line.startswith("## ")
-    }
-    for path, text in files.items():
-        for target, anchor in LINK.findall(text):
-            parts: list[str] = []
-            for part in (Path(path).parent / (target or path)).as_posix().split("/"):
-                if part == "..":
-                    parts.pop()
-                elif part != ".":
-                    parts.append(part)
-            assert "/".join(parts) in files, f"{skill.name}/{path} links to missing {target}"
-            if anchor:
-                assert anchor in anchors, f"{skill.name}/{path} links to missing #{anchor}"
-
-
-def test_plugin_manifests():
-    plugin = json.loads((PLUGIN / "plugin.json").read_text("utf-8"))
-    market = json.loads((PLUGIN / "marketplace.json").read_text("utf-8"))
-    version = re.search(
-        r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text("utf-8"), re.M
-    )[1]
-    assert plugin["name"] == "nuskills"
-    assert plugin["version"] == version, "plugin.json and pyproject.toml versions move together"
-    assert [p["name"] for p in market["plugins"]] == [plugin["name"]]
-    assert market["plugins"][0]["source"] == "./"
-    assert sorted(p.name for p in SKILLS_DIR.iterdir()) == sorted(s.name for s in SKILLS)
-
-
-def test_codex_manifests():
-    claude = json.loads((PLUGIN / "plugin.json").read_text("utf-8"))
-    plugin = json.loads((CODEX / "plugin.json").read_text("utf-8"))
-    market = json.loads(CODEX_MARKET.read_text("utf-8"))
-    assert plugin["name"] == claude["name"]
-    assert plugin["version"] == claude["version"], "the Codex and Claude Code plugins move together"
-    assert plugin["skills"] == "./skills/"
-    assert [p["name"] for p in market["plugins"]] == [plugin["name"]]
-    assert market["plugins"][0]["source"] == {"source": "local", "path": "./"}
+def test_manifests():
+    claude, codex = _json(".claude-plugin/plugin.json"), _json(".codex-plugin/plugin.json")
+    project = (ROOT / "pyproject.toml").read_text("utf-8")
+    version = re.search(r'^version = "([^"]+)"', project, re.M)[1]
+    assert claude["version"] == codex["version"] == version
+    assert claude["name"] == codex["name"] == "nuskills"
+    assert codex["skills"] == "./skills/"
+    for market, source in (
+        (".claude-plugin/marketplace.json", "./"),
+        (".agents/plugins/marketplace.json", {"source": "local", "path": "./"}),
+    ):
+        (plugin,) = _json(market)["plugins"]
+        assert (plugin["name"], plugin["source"]) == ("nuskills", source)

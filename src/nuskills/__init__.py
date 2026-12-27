@@ -1,22 +1,20 @@
-"""nuskills: tested prompt pieces about Nu and nuspace.
+"""nuskills: agent skills for nu and nuspace, as files.
 
-The corpus is plain markdown under ``nuskills/corpus/<group>/<name>.md``. A
-piece is named by its path without the suffix, eg ``"nu/crashcourse"``. Each
-consumer picks the pieces it needs and decides their order::
+A skill is a directory with a ``SKILL.md`` and the files it links to::
 
     import nuskills
 
-    nuskills.pieces("nu")              # ["nu/crashcourse", ...]
-    nuskills.read("nu/crashcourse")    # the markdown, frontmatter stripped
-    nuskills.load("nu/crashcourse")    # Piece(id, title, summary, body)
+    nuskills.skills()                             # ["nu", "nuspace"]
+    nuskills.read("nu")                           # its SKILL.md
+    nuskills.read("nu", "reference/flows.md")     # another file of it
+    nuskills.path("nuspace")                      # its directory
 """
 
 from __future__ import annotations
 
-from importlib import resources
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _version
-from typing import NamedTuple
+from pathlib import Path
 
 
 try:
@@ -26,80 +24,32 @@ except PackageNotFoundError:
 del _version, PackageNotFoundError
 
 
-__all__ = ["Piece", "__version__", "load", "pieces", "read"]
+__all__ = ["__version__", "path", "read", "skills"]
 
 
-_CORPUS = resources.files(__package__).joinpath("corpus")
-_SUFFIX = ".md"
-_FENCE = "---"
+# The wheel carries skills/ inside the package. In a checkout it is at the root of the repo.
+_HERE = Path(__file__).resolve().parent
+_ROOT = _HERE / "skills" if (_HERE / "skills").is_dir() else _HERE.parents[1] / "skills"
 
 
-class Piece(NamedTuple):
-    """One corpus piece: its id, its optional frontmatter, its markdown body."""
-
-    id: str
-    title: str
-    summary: str
-    body: str
+def skills() -> list[str]:
+    """The names of the skills, sorted."""
+    return sorted(d.name for d in _ROOT.iterdir() if (d / "SKILL.md").is_file())
 
 
-def pieces(group: str | None = None) -> list[str]:
-    """Every piece id, sorted, or only those in ``group`` (``"nu"``, ``"nustd"``, ``"nuspace"``).
-
-    Args:
-        group: A top level corpus directory. All of them when absent.
-    """
-    groups = [group] if group else sorted(g.name for g in _CORPUS.iterdir() if g.is_dir())
-    found = []
-    for name in groups:
-        folder = _CORPUS.joinpath(name)
-        if not folder.is_dir():
-            msg = f"no corpus group {name!r}"
-            raise KeyError(msg)
-        found += [
-            f"{name}/{f.name[: -len(_SUFFIX)]}"
-            for f in folder.iterdir()
-            if f.name.endswith(_SUFFIX)
-        ]
-    return sorted(found)
-
-
-def load(piece_id: str) -> Piece:
-    """The piece ``piece_id`` (eg ``"nu/crashcourse"``), frontmatter parsed off its body.
-
-    Args:
-        piece_id: ``<group>/<name>``.
-    """
-    text = _text(piece_id)
-    meta, body = _split(text)
-    return Piece(piece_id, meta.get("title", ""), meta.get("summary", ""), body)
-
-
-def read(piece_id: str) -> str:
-    """The markdown of ``piece_id``, frontmatter stripped."""
-    return load(piece_id).body
-
-
-def _text(piece_id: str) -> str:
-    group, _, name = piece_id.partition("/")
-    path = _CORPUS.joinpath(group, name + _SUFFIX)
-    if not name or not path.is_file():
-        msg = f"no piece {piece_id!r}"
+def path(skill: str) -> Path:
+    """The directory of ``skill``, to copy or link where an agent looks for skills."""
+    if skill not in skills():
+        msg = f"no skill {skill!r}, there is: {', '.join(skills())}"
         raise KeyError(msg)
-    return path.read_text("utf-8")
+    return _ROOT / skill
 
 
-def _split(text: str) -> tuple[dict[str, str], str]:
-    """``(frontmatter, body)``. Frontmatter is flat ``key: value`` lines between ``---``."""
-    lines = text.splitlines(keepends=True)
-    if not lines or lines[0].strip() != _FENCE:
-        return {}, text
-    for end, line in enumerate(lines[1:], start=1):
-        if line.strip() == _FENCE:
-            meta = {}
-            for entry in lines[1:end]:
-                key, sep, value = entry.partition(":")
-                if sep and key.strip():
-                    meta[key.strip()] = value.strip().strip("\"'")
-            return meta, "".join(lines[end + 1 :]).lstrip("\n")
-    return {}, text
+def read(skill: str, file: str = "SKILL.md") -> str:
+    """The text of one file of ``skill``.
+
+    Args:
+        skill: A name from :func:`skills`.
+        file: The file, relative to the skill's directory.
+    """
+    return (path(skill) / file).read_text("utf-8")
