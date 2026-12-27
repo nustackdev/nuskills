@@ -2,7 +2,7 @@
 
 `nuskills`: tested agent skills for nu and nuspace. Newest first.
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-27)
 
 - Rewrite both skills, shorter and simpler, for the latest nu and nuspace releases
 - Add scripts to change a space and see its pages from a terminal
