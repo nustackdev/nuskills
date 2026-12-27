@@ -86,6 +86,30 @@ def out(plane):
     )
 ```
 
+## A plane of your own
+
+A plane's program decides how the page looks and behaves. Build one from a class line: `Plane`, one arrangement, and what else it should do.
+
+```python
+from nuverse.plane import Plane, arrangement, membership
+
+
+class Board(Plane, arrangement.Layout, membership.Add, membership.Remove):
+    width = "full"
+
+
+out = Board.build()
+```
+
+Make the page with `spacectl.py add-plane /board board.py`. With the lanes as columns of one row, as above, this is a kanban board: people drag cells across.
+
+- `arrangement.Layout` puts cells side by side, `arrangement.List` one after another. `membership.Add` and `Remove` let people add and remove cells: leave them out for a page to read.
+- `viewport.Scroll`, `Screen`, `Virtualize` and `Follow` are for slides, layouts that follow the screen, long feeds and logs.
+- `width` is `doc`, `board` or `full`. `frame = "bare"` drops the frame around cells.
+- What the page does by itself goes in a classmethod `reactions(cls, ref)` that returns terms.
+
+The docstring of `nuverse.plane` has the rest. The `nudemos` package has eight to read, in `nudemos/planes/presets.py`: a board, a feed, slides, a log.
+
 ## Runs
 
 A run is one execution of a plane or a cell. Opening a plane in a tab makes one, and closing the tab ends it. For work that needs no tab:

@@ -46,7 +46,7 @@ Without `port` it takes the first free one from 8080 and prints it. There is no 
 - `on_change()` fires when a value is settled, `on_input()` on each key or drag step.
 - Read an input by its type: `nu.Str(home.name)`, `nu.Float(home.size)`. This asks the browser. An empty number or date is NULL: `.fallback(0)`.
 - For a file a person drops in, `ui.UploadFileRef`. For a table they can edit, `ui.DataTableRef` with `on_edit()`.
-- Before you build a widget out of text, look for it: `Sparkline`, `LineChart` and other charts, `StatRef`, `StatusPillRef`, `ProgressRef`, `EmptyStateRef`. `ui.__all__` lists them, their docstrings show how.
+- Before you build a widget out of text, look for it in [widgets](widgets.md): there are about a hundred, and two that draw anything.
 - Only inputs can be read. Keep the data behind a text or a table in a store.
 
 ## Forms
@@ -123,6 +123,7 @@ When a key is gone its arm is cancelled, and `finally_` takes the row off the pa
 - Inside it `Column`, `Row`, `Grid` (equal cells) and `Card`. Subclass one, declare its children as slots, nest freely.
 - `gap` and `padding` are steps of 4px, 0 to 16. `Row.slot(wrap=True)` or `stack_below=600` for phones. A row of several inputs already stacks when it is narrow: `stack_below=0` stops that.
 - Size of a child is set on its parent, by slot name: `Split.slot(grow={"main": 2, "side": 1})`.
+- `ref.hide()` and `ref.display()` hide a widget and bring it back. `ref.erase()` takes it off the page.
 - Children made at run time go by key. `Column.slot(Entry)` makes `rows[key]` an `Entry`. With no such template, name the kind: `rows[key].to(ui.TextRef).set("x")`.
 
 ## Several routes

@@ -36,9 +36,19 @@ Aim for what a document, a chat or a single app can't do: things that act, and t
 - **An ops room.** Services, jobs, logs and deploys side by side, and a rule that rolls back a bad one.
 - **A team of agents.** Claude Code or Codex sessions as cells, with a page that briefs, compares and steers them.
 
-When someone asks what to build, or wants a demo, start from their own work or data. Two or three cells are enough if one reacts to another and the person can act on it: that is the part to show. A lone tracker or counter shows nothing new. Say which data is made up, and what is not connected yet.
+When someone asks what to build, start from their own work or data. The part to show is one thing reacting to another, and the person acting on it. A lone tracker or counter shows nothing new. Say which data is made up, and what is not connected yet.
 
 Ready ones to look at: `pip install nudemos`, start the space again, then `+`, under Demos. Some need an extra, like `nudemos[data]`.
+
+## Build it well
+
+Principles, not rules. What the person wants and what the space already does come first.
+
+- **A space is a project.** Give it its own virtual environment and a small package for its code. A cell then holds one line, `from myspace.cells.map import out`, so cells share code, and you edit and version it like any other. Keep the source in the cell when seeing or changing it there is the point, as in a demo.
+- **Form follows content.** Text to read is markdown. Text people write is an editable text cell. Before you draw something yourself, look for a cell in `nuverse` or one of the hundred widgets in `nustd.ui`. When nothing fits, a raw chart or an HTML page draws whatever you can think of: the nu skill's `reference/widgets.md` has both.
+- **A page is a program too.** Documents and dashboards are ready-made. A board, a feed, slides, or a layout nobody has made yet is [a plane of your own](reference/operations.md#a-plane-of-your-own), often one line.
+- **Many pages, one space.** Give each subject its page and a way to reach it, and let pages share state, so a change on one shows on another.
+- **Match the ask.** For a new space or a demo, show the range: several pages of different kinds, something to read, something to play with, something that acts. For a fix or an addition, do just that, in the style that is there.
 
 ## One working cell
 
@@ -94,7 +104,7 @@ nuspace run myspace --no-browser -p 8080                    # in the background;
 
 The plane is at `http://127.0.0.1:8080/c/@<plane id>`. Then repeat:
 
-1. **Change.** Edit the file, then `spacectl.py myspace set-prog /lab/counter counter.py`. An open page follows within seconds.
+1. **Change.** Edit the file, then `spacectl.py myspace set-prog /lab/counter counter.py`. An open page follows within seconds. If the cell only imports your package, edit the file and reload the tab instead.
 2. **Look.** `python scripts/tab.py 127.0.0.1:8080 <plane id>` opens the plane like a browser tab and prints what each cell drew. It can also click, type and submit a form: start it without arguments to see how. It can't upload a file or show how things look: check those in a real browser.
 3. **Read what went wrong.** `spacectl.py myspace status /lab` shows how each cell ended, its error and its output. `state /lab/counter` shows what it keeps.
 

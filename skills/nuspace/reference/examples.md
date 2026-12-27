@@ -108,9 +108,10 @@ class View(nustd.ui.Column):
 
 def out():
     keep = nu.let(lambda v: page.level.set(v), v=nu.float(View.level))
+    rested = lambda p: nu.ReactEvery(View.level.on_change(), nu.Debounce(0.3, keep, pending=p))
     return nuspace.bracketed(
         nu.ParallelAsync(
-            nu.ReactEvery(View.level.on_change(), keep),
+            nu.let(rested, p=None),
             nu.Reconcile(page.level.on_change(), View.level.set(page.level.fallback(50.0))),
         )
     )

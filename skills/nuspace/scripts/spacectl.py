@@ -4,7 +4,7 @@ Run it with the python nuspace is installed in. SPACE is the directory holding .
 PATH is a place in the space: /lab is a plane, /lab/counter a cell on it, /@<id> either one by id.
 
   spacectl.py SPACE tree [PATH]           the planes and cells below PATH, the whole space without it
-  spacectl.py SPACE add-plane PATH        make a plane, print its id
+  spacectl.py SPACE add-plane PATH [FILE] make a plane, print its id; FILE is a plane program of your own
   spacectl.py SPACE add-job PATH          make a plane that needs no tab and starts with the space
   spacectl.py SPACE add-cell PATH FILE    make a cell from a source file, print its id
   spacectl.py SPACE set-prog PATH FILE    replace a program; an open plane restarts just that cell
@@ -132,7 +132,8 @@ def main(space, verb, path="/", file=None):
         tree(space, path)
     elif verb == "add-plane":
         parent, name = split(path)
-        made = nuspace.plane.add(parent.id, DocPlane.SOURCE, name=name, classes=["web"], id_into=Out.v)
+        source = checked(file) if file else DocPlane.SOURCE
+        made = nuspace.plane.add(parent.id, source, name=name, classes=["web"], id_into=Out.v)
         print(do(space, nuspace.atomic(made)))
     elif verb == "add-job":
         parent, name = split(path)
@@ -163,7 +164,7 @@ def main(space, verb, path="/", file=None):
 
 
 LIBRARY = re.compile(r"site-packages/(nu|nustd|nuspace|nuverse|virtuals)/")
-ARGS = {"tree": (0, 1), "add-cell": (2,), "set-prog": (2,)}
+ARGS = {"tree": (0, 1), "add-plane": (1, 2), "add-cell": (2,), "set-prog": (2,)}
 VERBS = ("tree", "add-plane", "add-job", "add-cell", "set-prog", "prog", "state", "status", "run", "stop")
 
 if __name__ == "__main__":

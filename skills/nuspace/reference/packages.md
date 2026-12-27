@@ -2,7 +2,9 @@
 
 Open this to ship planes and cells in a Python package, or to share code between cells.
 
-A package holds the programs as modules and names them in specs. Four files, all of them here:
+**For the code of one space** you need no specs: a package with your modules, installed in the environment the space runs in, in editable mode. Start the space again after the first install; from then on, reloading the tab is enough. A cell or a plane holds `from myspace.cells.map import out`. Add `.nuspace/` to `.gitignore`: it is data, not code.
+
+**For others to install,** name the programs in specs. Four files, all of them here:
 
 `pyproject.toml`
 
@@ -112,7 +114,7 @@ lab = do(space, Out.v.set(nuspace.atomic(nuspace.Cell.from_path("/lab").id)))
 do(space, spec.install(spec, parent=lab, name="counter", id_into=Out.v))
 ```
 
-An install makes its own commits, so don't put `atomic` around it.
+An install makes its own commits, so don't put `atomic` around it. The cells of `nuverse` install the same way. `nuverse.text` is the editable text cell: it keeps its markdown in a `kv.StrRef` slot named `text`.
 
 - A cell can also just import from the package: any module installed there works in any cell's program.
-- A live run keeps the code it loaded. After editing a module, close and reopen the plane, or stop the run and start a new one. Restarting a cell is not enough.
+- A live run keeps the code it loaded. After editing a module, close and reopen the plane, or stop the run and start a new one. Restarting a cell is not enough. For a plane without a tab: `spacectl.py stop PATH`, then `run PATH`.

@@ -19,6 +19,7 @@ def out():
 
 - It gets plain values, never Refs or terms, and runs again each time its term is evaluated. Hold a result you use twice with `nu.let`.
 - A value never written arrives as NULL, not `None`. Give it a `.fallback(...)` first.
+- A `None` it returns is a value, so `.fallback(...)` lets it through. Return a real default instead.
 - Its result has no type: `nu.Str(slug(x)).upper()`.
 - An `async def` works, under `nu.arun` only.
 - Keep it at module level, so it can travel to a worker.

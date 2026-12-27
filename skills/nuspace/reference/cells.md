@@ -54,7 +54,7 @@ nuspace.bracketed(nu.Reconcile(rules.limit.on_change(), View.limit.set(rules.lim
 
 - Put the view in a slot, `class Page(nu.Shape): view = View.slot(gap=3)`, and begin with `Page.view.init()`. Used bare it has no space between widgets, and without `init` they appear in the order they are first written, not the order you declared.
 - Widget names are private to the cell. Two cells can both have a `View.tile`.
-- What a person types or drags lives in their tab until you store it. Give each input its own `nu.Reconcile`: drawing one again wipes what is being typed in it. Store it on change and draw from the store, as the dial in [examples](examples.md) does, and every tab and script agrees.
+- What a person types or drags lives in their tab until you store it. Give each input its own `nu.Reconcile`: drawing one again wipes what is being typed in it. For a slider or fast typing, store it once it rests, with `nu.Debounce`, or an older value is drawn back under the hand. Store it on change and draw from the store, as the dial in [examples](examples.md) does, and every tab and script agrees.
 - Link to a plane with `nuspace.web.href(plane_id)`, a term. It survives renames.
 
 ## Several tabs

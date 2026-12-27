@@ -132,5 +132,6 @@ Before you write a helper, check whether it is here. Python's own functions and 
 - [flows](reference/flows.md): order, loops, reactions, errors
 - [storage](reference/storage.md): stores, commits, watching, collections
 - [pages](reference/pages.md): serving, inputs, forms, lists
+- [widgets](reference/widgets.md): what there is to draw with, and how to draw anything else
 - [outside](reference/outside.md): your Python, files, HTTP, models, workers
 - [examples](reference/examples.md): five whole programs
