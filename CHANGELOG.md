@@ -2,6 +2,12 @@
 
 `nuskills`: tested agent skills for nu and nuspace. Newest first.
 
+## 0.3.1 (2026-12-27)
+
+- Add principles for building a good space, and how to make a page type
+- Add a map of all widgets, and two ways to draw anything else
+- Fix a slider example that could lose steps
+
 ## 0.3.0 (2026-12-27)
 
 - Rewrite both skills, shorter and simpler, for the latest nu and nuspace releases

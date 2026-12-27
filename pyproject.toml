@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 # Versioned on its own, not in step with nu.
 [project]
 name = "nuskills"
-version = "0.3.0"
+version = "0.3.1"
 description = "Skills for nu, a Python programming model, and nuspace, your space for knowledge work."
 readme = "README.md"
 license = "Apache-2.0"
