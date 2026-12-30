@@ -5,7 +5,7 @@
 # Trusted publisher (OIDC, no secrets) is registered on PyPI:
 #     PyPI project name: nuskills
 #     Owner: nustackdev
-#     Repository name: nuskills
+#     Repository name: skills
 #     Workflow name: publish.yml
 #     Environment name: (blank)
 #

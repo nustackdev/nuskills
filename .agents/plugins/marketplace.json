@@ -2,7 +2,7 @@
   "name": "nustack",
   "plugins": [
     {
-      "name": "nuskills",
+      "name": "skills",
       "source": {
         "source": "local",
         "path": "./"

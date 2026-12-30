@@ -7,9 +7,12 @@
   },
   "plugins": [
     {
-      "name": "nuskills",
+      "name": "skills",
       "source": "./",
       "description": "Skills for nu, a Python programming model, and nuspace, your space for knowledge work."
     }
-  ]
+  ],
+  "renames": {
+    "nuskills": "skills"
+  }
 }

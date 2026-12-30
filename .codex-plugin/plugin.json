@@ -1,5 +1,5 @@
 {
-  "name": "nuskills",
+  "name": "skills",
   "version": "0.3.1",
   "description": "Skills for nu, a Python programming model, and nuspace, your space for knowledge work.",
   "author": {
@@ -7,7 +7,7 @@
     "email": "gorarkln@gmail.com"
   },
   "homepage": "https://nustack.dev",
-  "repository": "https://github.com/nustackdev/nuskills",
+  "repository": "https://github.com/nustackdev/skills",
   "license": "Apache-2.0",
   "keywords": ["nu", "nustack", "nuspace", "skills"],
   "skills": "./skills/"

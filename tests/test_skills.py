@@ -85,11 +85,11 @@ def test_manifests():
     project = (ROOT / "pyproject.toml").read_text("utf-8")
     version = re.search(r'^version = "([^"]+)"', project, re.M)[1]
     assert claude["version"] == codex["version"] == version
-    assert claude["name"] == codex["name"] == "nuskills"
+    assert claude["name"] == codex["name"] == "skills"
     assert codex["skills"] == "./skills/"
     for market, source in (
         (".claude-plugin/marketplace.json", "./"),
         (".agents/plugins/marketplace.json", {"source": "local", "path": "./"}),
     ):
         (plugin,) = _json(market)["plugins"]
-        assert (plugin["name"], plugin["source"]) == ("nuskills", source)
+        assert (plugin["name"], plugin["source"]) == ("skills", source)

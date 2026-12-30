@@ -1,6 +1,10 @@
 # Changelog
 
-`nuskills`: tested agent skills for nu and nuspace. Newest first.
+Tested agent skills for nu and nuspace. Newest first. On PyPI the package is `nuskills`.
+
+## Unreleased
+
+- Rename the repo and plugin to skills, Claude Code installs move by themselves
 
 ## 0.3.1 (2026-12-27)
 

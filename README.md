@@ -1,11 +1,11 @@
-# nuskills
+# skills
 
 Skills that teach coding agents (Claude Code, Codex) to work with nu and nuspace. Every Python block in them is tested against the released packages.
 
 | Skill | For |
 | --- | --- |
-| [nu](https://github.com/nustackdev/nuskills/blob/main/skills/nu/SKILL.md) | writing programs and apps in nu, a Python programming model, with nustd, its standard library |
-| [nuspace](https://github.com/nustackdev/nuskills/blob/main/skills/nuspace/SKILL.md) | building in nuspace, your space for knowledge work: planes, cells, packages |
+| [nu](https://github.com/nustackdev/skills/blob/main/skills/nu/SKILL.md) | writing programs and apps in nu, a Python programming model, with nustd, its standard library |
+| [nuspace](https://github.com/nustackdev/skills/blob/main/skills/nuspace/SKILL.md) | building in nuspace, your space for knowledge work: planes, cells, packages |
 
 An agent reads `SKILL.md` first and opens the files in `reference/` when it needs them. The nuspace skill also has two scripts, to change a space and to see its pages from a terminal.
 
@@ -14,25 +14,25 @@ An agent reads `SKILL.md` first and opens the files in `reference/` when it need
 ### Claude Code
 
 ```bash
-claude plugin marketplace add nustackdev/nuskills
-claude plugin install nuskills@nustack
+claude plugin marketplace add nustackdev/skills
+claude plugin install skills@nustack
 ```
 
-This adds `/nuskills:nu` and `/nuskills:nuspace`. Claude also loads them by itself when a task fits. To try a checkout without installing it: `claude --plugin-dir path/to/nuskills`.
+This adds `/skills:nu` and `/skills:nuspace`. Claude also loads them by itself when a task fits. To try a checkout without installing it: `claude --plugin-dir path/to/skills`.
 
 ### Codex
 
 ```bash
-codex plugin marketplace add nustackdev/nuskills
+codex plugin marketplace add nustackdev/skills
 ```
 
-Then run `/plugins` in a session and pick `nuskills`. Codex loads a skill when a task fits, or when you name it: `$nu`, `$nuspace`.
+Then run `/plugins` in a session and pick `skills`. Codex loads a skill when a task fits, or when you name it: `$nu`, `$nuspace`.
 
 Without the plugin, copy `skills/nu` and `skills/nuspace` into `~/.agents/skills`, or into `.agents/skills` in your repo.
 
 ### Python
 
-`pip install nuskills` brings the same files, for tools that hand them to an agent:
+`pip install nuskills` brings the same files, for tools that hand them to an agent. The package keeps its old name, since `skills` is taken on PyPI:
 
 ```python
 import nuskills
@@ -75,7 +75,7 @@ The tests also check frontmatter, links, scripts and versions. All packages come
 
 ## Release
 
-nuskills has its own version, not tied to nu or nuspace. New plugin installs read `main`, so a push there is live for them at once.
+The skills have their own version, not tied to nu or nuspace. New plugin installs read `main`, so a push there is live for them at once.
 
 1. Set `version` in `pyproject.toml`, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, then run `uv lock`.
 2. Put the date in the changelog heading: `## X.Y.Z (YYYY-MM-DD)`.

@@ -35,7 +35,7 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/nustackdev/nuskills"
+Repository = "https://github.com/nustackdev/skills"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nuskills"]
