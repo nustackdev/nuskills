@@ -660,35 +660,6 @@ wheels = [
 ]
 
 [[package]]
-name = "nuskills"
-version = "0.3.1"
-source = { editable = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "nuspace" },
-    { name = "nustd", extra = ["all"] },
-    { name = "nuverse" },
-    { name = "pytest" },
-    { name = "pytest-timeout" },
-    { name = "pyyaml" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "nuspace", specifier = ">=0.9.1" },
-    { name = "nustd", extras = ["all"], specifier = ">=0.10.1" },
-    { name = "nuverse", specifier = ">=0.4.0" },
-    { name = "pytest", specifier = ">=7.0.0" },
-    { name = "pytest-timeout", specifier = ">=2.1.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "ruff", specifier = ">=0.8.0" },
-]
-
-[[package]]
 name = "nuspace"
 version = "0.9.1"
 source = { registry = "https://pypi.org/simple" }
@@ -715,6 +686,35 @@ version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/58/af/4cd6c0ca3c5fc04fba23451ff1721bed399399477fff2cff3c9e98b035b4/nuspace_ui-0.9.0-py3-none-any.whl", hash = "sha256:89e5c5dc7de158c859d85c9c79e569b807457104491540369c51a13fbffac0c2", size = 3287600, upload-time = "2026-12-20T11:41:50.634Z" },
+]
+
+[[package]]
+name = "nustack-skills"
+version = "0.3.2"
+source = { editable = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "nuspace" },
+    { name = "nustd", extra = ["all"] },
+    { name = "nuverse" },
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "pyyaml" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "nuspace", specifier = ">=0.9.1" },
+    { name = "nustd", extras = ["all"], specifier = ">=0.10.1" },
+    { name = "nuverse", specifier = ">=0.4.0" },
+    { name = "pytest", specifier = ">=7.0.0" },
+    { name = "pytest-timeout", specifier = ">=2.1.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "ruff", specifier = ">=0.8.0" },
 ]
 
 [[package]]

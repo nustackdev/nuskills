@@ -6,8 +6,8 @@ build-backend = "hatchling.build"
 # in them is checked by tests/test_blocks.py against the released packages.
 # Versioned on its own, not in step with nu.
 [project]
-name = "nuskills"
-version = "0.3.1"
+name = "nustack-skills"
+version = "0.3.2"
 description = "Skills for nu, a Python programming model, and nuspace, your space for knowledge work."
 readme = "README.md"
 license = "Apache-2.0"
@@ -38,15 +38,15 @@ classifiers = [
 Repository = "https://github.com/nustackdev/skills"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nuskills"]
+packages = ["src/nustack_skills"]
 
 # skills/ at the root is the only copy. The wheel carries it inside the package.
 [tool.hatch.build.targets.wheel.force-include]
-"skills" = "nuskills/skills"
+"skills" = "nustack_skills/skills"
 
 [tool.hatch.build.targets.sdist]
 only-include = [
-    "src/nuskills",
+    "src/nustack_skills",
     "skills",
     "README.md",
 ]
@@ -122,7 +122,7 @@ convention = "google"
 
 [tool.ruff.lint.isort]
 known-first-party = [
-    "nuskills",
+    "nustack_skills",
     "nuspace",
     "nuverse",
     "nu",

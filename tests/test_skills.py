@@ -11,7 +11,7 @@ import pytest
 import yaml
 from _support.blocks import PAGES, SKILLS, prose
 
-import nuskills
+import nustack_skills
 
 
 ROOT = SKILLS.parent
@@ -35,13 +35,13 @@ def _anchors(text):
 
 
 def test_package():
-    assert nuskills.skills() == NAMES
+    assert nustack_skills.skills() == NAMES
     for name in NAMES:
-        assert nuskills.path(name) == SKILLS / name
-        assert nuskills.read(name) == (SKILLS / name / "SKILL.md").read_text("utf-8")
-    assert nuskills.read("nu", "reference/flows.md").startswith("# ")
+        assert nustack_skills.path(name) == SKILLS / name
+        assert nustack_skills.read(name) == (SKILLS / name / "SKILL.md").read_text("utf-8")
+    assert nustack_skills.read("nu", "reference/flows.md").startswith("# ")
     with pytest.raises(KeyError):
-        nuskills.path("nope")
+        nustack_skills.path("nope")
 
 
 @pytest.mark.parametrize("name", NAMES)

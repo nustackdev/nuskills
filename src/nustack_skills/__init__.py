@@ -1,13 +1,13 @@
-"""nuskills: agent skills for nu and nuspace, as files.
+"""nustack-skills: agent skills for nu and nuspace, as files.
 
 A skill is a directory with a ``SKILL.md`` and the files it links to::
 
-    import nuskills
+    import nustack_skills
 
-    nuskills.skills()                             # ["nu", "nuspace"]
-    nuskills.read("nu")                           # its SKILL.md
-    nuskills.read("nu", "reference/flows.md")     # another file of it
-    nuskills.path("nuspace")                      # its directory
+    nustack_skills.skills()                             # ["nu", "nuspace"]
+    nustack_skills.read("nu")                           # its SKILL.md
+    nustack_skills.read("nu", "reference/flows.md")     # another file of it
+    nustack_skills.path("nuspace")                      # its directory
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 
 
 try:
-    __version__ = _version("nuskills")
+    __version__ = _version("nustack-skills")
 except PackageNotFoundError:
     __version__ = "0.0.0+dev"
 del _version, PackageNotFoundError

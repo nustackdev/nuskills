@@ -32,15 +32,15 @@ Without the plugin, copy `skills/nu` and `skills/nuspace` into `~/.agents/skills
 
 ### Python
 
-`pip install nuskills` brings the same files, for tools that hand them to an agent. The package keeps its old name, since `skills` is taken on PyPI:
+`pip install nustack-skills` brings the same files, for tools that hand them to an agent:
 
 ```python
-import nuskills
+import nustack_skills
 
-nuskills.skills()  # ["nu", "nuspace"]
-nuskills.read("nu")  # the text of its SKILL.md
-nuskills.read("nu", "reference/flows.md")  # the text of another file
-nuskills.path("nuspace")  # its directory
+nustack_skills.skills()  # ["nu", "nuspace"]
+nustack_skills.read("nu")  # the text of its SKILL.md
+nustack_skills.read("nu", "reference/flows.md")  # the text of another file
+nustack_skills.path("nuspace")  # its directory
 ```
 
 ## Edit a skill
@@ -80,4 +80,4 @@ The skills have their own version, not tied to nu or nuspace. New plugin install
 1. Set `version` in `pyproject.toml`, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, then run `uv lock`.
 2. Put the date in the changelog heading: `## X.Y.Z (YYYY-MM-DD)`.
 3. Commit and push to `main`.
-4. `git tag nuskills@X.Y.Z && git push origin nuskills@X.Y.Z`. CI publishes to PyPI and makes the GitHub release.
+4. `git tag nustack-skills@X.Y.Z && git push origin nustack-skills@X.Y.Z`. CI publishes to PyPI and makes the GitHub release.
